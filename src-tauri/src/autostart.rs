@@ -148,6 +148,27 @@ pub fn is_enabled() -> bool {
 }
 
 /// Setzt oder entfernt den Autostart-Eintrag. Fehler werden zurückgegeben.
+///
+/// Entwicklungsbuild (`cargo tauri dev`): Es wird kein Eintrag geschrieben.
+/// Sonst zeigt der Autostart auf die Debug-EXE im Build-Ordner, die mit
+/// Konsolenfenster startet; schließt man es, endet auch BlitzVox.
+/// Entfernen bleibt erlaubt.
 pub fn set_enabled(enabled: bool) -> Result<(), String> {
+    if enabled && cfg!(debug_assertions) {
+        log::info!("Autostart: Entwicklungsbuild, Eintrag wird nicht geschrieben");
+        return Ok(());
+    }
     platform::set_enabled(enabled)
+}
+
+/// Beim Start der installierten Version: Ist ein Autostart-Eintrag vorhanden,
+/// wird er auf die laufende Programmdatei gesetzt. Repariert Einträge, die
+/// auf eine andere EXE zeigen (z. B. einen alten Entwicklungsbuild).
+pub fn refresh() {
+    if cfg!(debug_assertions) || !platform::is_enabled() {
+        return;
+    }
+    if let Err(e) = platform::set_enabled(true) {
+        log::warn!("Autostart-Eintrag nicht aktualisiert: {e}");
+    }
 }

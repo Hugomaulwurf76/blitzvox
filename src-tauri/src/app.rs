@@ -700,6 +700,9 @@ genannten Sicherungspfad."
                     .show(|_| {});
             }
 
+            if lock(&app.state::<AppState>().settings).launch_at_login {
+                crate::autostart::refresh();
+            }
             build_tray(&handle)?;
             setup_hotkeys(&handle);
             // Einrichtungsassistent beim ersten Start bzw. wenn die
